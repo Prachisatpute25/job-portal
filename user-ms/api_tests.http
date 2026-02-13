@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:5454
+@contentType = application/json
+
+### ------------------------------------------------------------------------
+### INSTRUCTIONS
+### 1. Install the "REST Client" extension by Huachao Mao (or use VS Code's built-in HTTP client).
+### 2. A "Send Request" button will appear above each URL.
+### 3. run the "Register" and "Login" requests first to get a token.
+### ------------------------------------------------------------------------
+
+### 1. Register a New User (Wait for 201 Created)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+    "fullName": "Test User",
+    "emailId": "jwt.tester@example.com",
+    "password": "password123",
+    "role": "ROLE_EMPLOYEE"
+}
+
+### 2. Login User (Get Token)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+    "email": "jwt.tester@example.com",
+    "password": "password123"
+}
+
+### ------------------------------------------------------------------------
+### JWT VERIFICATION TESTS
+### ------------------------------------------------------------------------
+
+### 3. Test: Access Protected Resource WITH VALID Token (Expect 200 OK)
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{login.response.body.token}}
+
+### 4. Test: Access Protected Resource WITHOUT Token (Expect 403 Forbidden or 401 Unauthorized)
+GET {{baseUrl}}/api/users
+
+### 5. Test: Access Protected Resource WITH INVALID Token (Expect 403 Forbidden or 401 Unauthorized)
+GET {{baseUrl}}/api/users
+Authorization: Bearer INVALID_TOKEN_12345
+
+### 6. Test: Get User Profile (Valid Token)
+GET {{baseUrl}}/api/users/profile/1
+Authorization: Bearer {{login.response.body.token}}
+
+### 7. Test: Delete User (Cleanup)
+DELETE {{baseUrl}}/api/users/1
+Authorization: Bearer {{login.response.body.token}}
